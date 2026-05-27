@@ -1,0 +1,269 @@
+<div class="shell">
+
+  <header class="topbar">
+    <button class="back-btn" (click)="back()">← BACK</button>
+    <span class="module-title">{{ moduleLabel | uppercase }}</span>
+    <span class="sep">MODULE DETAIL VIEW</span>
+  </header>
+
+  <main class="content">
+
+    <!-- ── DATA PANEL ───────────────────────────────────── -->
+    <section class="data-panel">
+      <div class="panel-hdr">LIVE DATA</div>
+
+      @switch (moduleId) {
+
+        <!-- ENGINE -->
+        @case ('engine') {
+          @if (engine) {
+            <div class="kv-row">
+              <span class="k">Throttle</span>
+              <span class="v">{{ engine.throttle | number:'1.1-1' }} %</span>
+            </div>
+            <div class="kv-row">
+              <span class="k">Total Power</span>
+              <span class="v">{{ engine.totalPowerConsumption | number:'1.0-0' }} kW</span>
+            </div>
+            <div class="kv-row">
+              <span class="k">Status</span>
+              <span class="v" [class]="engine.status">{{ engine.status | uppercase }}</span>
+            </div>
+            <div class="sub-hdr">THRUSTER ARRAY (18)</div>
+            <div class="thruster-grid">
+              @for (t of engine.thrusters; track t.id) {
+                <div class="thruster" [class]="t.status">
+                  <div class="t-id">#{{ t.id }}</div>
+                  <div class="t-val">{{ t.temperature | number:'1.0-0' }} K</div>
+                  <div class="t-val">{{ t.angle | number:'1.1-1' }}°</div>
+                  <div class="t-val">{{ t.powerConsumption | number:'1.0-0' }} kW</div>
+                </div>
+              }
+            </div>
+          }
+        }
+
+        <!-- HULL -->
+        @case ('hull') {
+          @if (hull) {
+            <div class="kv-row">
+              <span class="k">Integrity</span>
+              <span class="v" [class.critical]="hull.integrity < 30" [class.warning]="hull.integrity < 60">
+                {{ hull.integrity | number:'1.1-1' }} %
+              </span>
+            </div>
+            <div class="kv-row">
+              <span class="k">Temperature</span>
+              <span class="v">{{ hull.temperature | number:'1.0-0' }} K</span>
+            </div>
+            <div class="kv-row">
+              <span class="k">Pressure</span>
+              <span class="v">{{ hull.pressure | number:'1.0-0' }} Pa</span>
+            </div>
+            <div class="sub-hdr">DAMAGE LIST ({{ hull.damages.length }})</div>
+            @if (hull.damages.length === 0) {
+              <div class="empty">No active damage reports.</div>
+            }
+            @for (d of hull.damages; track d.id) {
+              <div class="damage-row" [class]="d.status">
+                <div class="d-loc">{{ d.location }}</div>
+                <div class="d-desc">{{ d.description }}</div>
+                <div class="d-badges">
+                  <span class="badge sev-{{ d.severity }}">{{ d.severity | uppercase }}</span>
+                  <span class="badge st-{{ d.status }}">{{ d.status | uppercase }}</span>
+                </div>
+                <div class="d-time">Reported: {{ d.reportedAt | date:'HH:mm:ss' }}</div>
+              </div>
+            }
+          }
+        }
+
+        <!-- GENERATOR -->
+        @case ('generator') {
+          @if (generator) {
+            <div class="kv-row"><span class="k">Output</span><span class="v">{{ generator.output | number:'1.0-0' }} kW</span></div>
+            <div class="kv-row"><span class="k">Capacity</span><span class="v">{{ generator.capacity | number:'1.0-0' }} kW</span></div>
+            <div class="kv-row"><span class="k">Temperature</span><span class="v">{{ generator.temperature | number:'1.0-0' }} K</span></div>
+            <div class="kv-row"><span class="k">Efficiency</span><span class="v">{{ generator.efficiency | number:'1.1-1' }} %</span></div>
+            <div class="kv-row"><span class="k">Fuel Level</span>
+              <span class="v" [class.critical]="generator.fuelLevel < 10" [class.warning]="generator.fuelLevel < 25">
+                {{ generator.fuelLevel | number:'1.1-1' }} %
+              </span>
+            </div>
+            <div class="kv-row"><span class="k">Status</span><span class="v" [class]="generator.status">{{ generator.status | uppercase }}</span></div>
+          }
+        }
+
+        <!-- DRIVE -->
+        @case ('drive') {
+          @if (drive) {
+            <div class="kv-row"><span class="k">Speed</span><span class="v">{{ drive.speed | number:'1.1-1' }} m/s</span></div>
+            <div class="kv-row"><span class="k">Acceleration</span><span class="v">{{ drive.acceleration | number:'1.2-2' }} m/s²</span></div>
+            <div class="kv-row"><span class="k">Drift</span><span class="v">{{ drive.drift | number:'1.2-2' }} m/s</span></div>
+            <div class="kv-row"><span class="k">Heading</span><span class="v">{{ drive.heading | number:'1.1-1' }} °</span></div>
+            <div class="kv-row"><span class="k">Roll</span><span class="v">{{ drive.roll | number:'1.2-2' }} °/s</span></div>
+            <div class="kv-row"><span class="k">Pitch</span><span class="v">{{ drive.pitch | number:'1.2-2' }} °/s</span></div>
+            <div class="kv-row"><span class="k">Yaw</span><span class="v">{{ drive.yaw | number:'1.2-2' }} °/s</span></div>
+            <div class="kv-row"><span class="k">Status</span><span class="v" [class]="drive.status.replace('-','_')">{{ drive.status | uppercase }}</span></div>
+          }
+        }
+
+        <!-- SHIELD -->
+        @case ('shield') {
+          @if (shield) {
+            <div class="kv-row"><span class="k">Integrity</span>
+              <span class="v" [class.critical]="shield.integrity < 10" [class.warning]="shield.integrity < 40">
+                {{ shield.integrity | number:'1.1-1' }} %
+              </span>
+            </div>
+            <div class="kv-row"><span class="k">Power Consumption</span><span class="v">{{ shield.powerConsumption | number:'1.0-0' }} kW</span></div>
+            <div class="kv-row"><span class="k">Recharge Rate</span><span class="v">{{ shield.rechargeRate | number:'1.2-2' }} %/s</span></div>
+            <div class="kv-row"><span class="k">Status</span><span class="v" [class]="shield.status">{{ shield.status | uppercase }}</span></div>
+          }
+        }
+
+        <!-- SCANNER -->
+        @case ('scanner') {
+          @if (scanner) {
+            <div class="kv-row"><span class="k">Scan Range</span><span class="v">{{ scanner.scanRange | number:'1.0-0' }} km</span></div>
+            <div class="kv-row"><span class="k">Objects Detected</span><span class="v">{{ scanner.objects.length }}</span></div>
+            <div class="sub-hdr">CONTACTS</div>
+            @if (scanner.objects.length === 0) {
+              <div class="empty">No contacts detected.</div>
+            }
+            @for (o of scanner.objects; track o.id) {
+              <div class="contact-row" [class]="'threat-' + o.threat">
+                <span class="c-name">{{ o.name }}</span>
+                <span class="c-type">{{ o.type | uppercase }}</span>
+                <span class="c-dist">{{ o.distance | number:'1.0-0' }} km</span>
+                <span class="c-vel">{{ o.velocity | number:'1.1-1' }} km/s</span>
+                <span class="badge t-{{ o.threat }}">{{ o.threat | uppercase }}</span>
+              </div>
+            }
+          }
+        }
+
+        <!-- TARGETING -->
+        @case ('targeting') {
+          @if (targeting) {
+            @if (targeting.targetId) {
+              <div class="kv-row"><span class="k">Target</span><span class="v warn">{{ targeting.targetName }}</span></div>
+              <div class="kv-row"><span class="k">Type</span><span class="v">{{ targeting.targetType | uppercase }}</span></div>
+              <div class="kv-row"><span class="k">Lock Strength</span><span class="v">{{ targeting.lockStrength | number:'1.1-1' }} %</span></div>
+              <div class="kv-row"><span class="k">Distance</span><span class="v">{{ targeting.distance | number:'1.0-0' }} km</span></div>
+              <div class="kv-row"><span class="k">Bearing</span><span class="v">{{ targeting.bearing | number:'1.1-1' }} °</span></div>
+              <div class="kv-row"><span class="k">Solution</span><span class="v" [class]="targeting.solution">{{ targeting.solution | uppercase }}</span></div>
+              @if (targeting.timeToImpact !== null) {
+                <div class="kv-row"><span class="k">Time to Impact</span><span class="v critical">{{ targeting.timeToImpact | number:'1.0-0' }} s</span></div>
+              }
+            } @else {
+              <div class="empty">No target acquired.</div>
+            }
+          }
+        }
+
+        <!-- WEAPON -->
+        @case ('weapon') {
+          @if (weapon) {
+            <div class="kv-row"><span class="k">Status</span><span class="v" [class]="weapon.status">{{ weapon.status | uppercase }}</span></div>
+            <div class="kv-row"><span class="k">Temperature</span>
+              <span class="v" [class.critical]="weapon.temperature > 2000" [class.warning]="weapon.temperature > 1000">
+                {{ weapon.temperature | number:'1.0-0' }} K
+              </span>
+            </div>
+            <div class="kv-row"><span class="k">Power Consumption</span><span class="v">{{ weapon.powerConsumption | number:'1.0-0' }} kW</span></div>
+            <div class="kv-row"><span class="k">Cooldown</span><span class="v">{{ weapon.cooldown | number:'1.0-0' }} %</span></div>
+            <div class="kv-row"><span class="k">Charge Level</span><span class="v">{{ weapon.chargeLevel | number:'1.0-0' }} %</span></div>
+            <div class="kv-row"><span class="k">Shots Fired</span><span class="v">{{ weapon.shotsFired }}</span></div>
+          }
+        }
+
+        <!-- COMMS -->
+        @case ('comms') {
+          @if (comms) {
+            <div class="sub-hdr">CHANNELS</div>
+            @for (ch of comms.channels; track ch.id) {
+              <div class="comms-row" [class.ch-active]="ch.active">
+                <span class="ch-name">{{ ch.name }}</span>
+                <span class="ch-freq">{{ ch.frequency | number:'1.1-1' }} MHz</span>
+                <span class="ch-sig">Signal: {{ ch.signalStrength | number:'1.0-0' }}%</span>
+                @if (ch.encrypted) { <span class="badge b-warn">ENC</span> }
+                @if (ch.active) { <span class="badge b-ok">ACTIVE</span> }
+                @if (ch.lastMessage) {
+                  <div class="ch-msg">{{ ch.lastMessage }}</div>
+                }
+              </div>
+            }
+            <div class="sub-hdr">CREW</div>
+            @for (c of comms.crew; track c.id) {
+              <div class="crew-row">
+                <span class="cr-name">{{ c.name }}</span>
+                <span class="cr-rank">{{ c.rank }}</span>
+                <span class="cr-role">{{ c.role }}</span>
+                <span class="cr-loc">{{ c.location }}</span>
+                <span class="badge st-{{ c.status }}">{{ c.status | uppercase }}</span>
+              </div>
+            }
+            @if (comms.lastIncoming) {
+              <div class="kv-row"><span class="k">Last Incoming</span><span class="v info">{{ comms.lastIncoming }}</span></div>
+            }
+          }
+        }
+
+        <!-- SYSLOG -->
+        @case ('syslog') {
+          @if (syslog) {
+            <div class="log-list">
+              @for (entry of syslog.entries; track entry.id) {
+                <div class="log-entry {{ entry.level }}">
+                  <span class="log-ts">{{ entry.timestamp | date:'HH:mm:ss' }}</span>
+                  <span class="log-src">[{{ entry.source | uppercase }}]</span>
+                  <span class="log-lvl {{ entry.level }}">{{ entry.level | uppercase }}</span>
+                  <span class="log-msg">{{ entry.message }}</span>
+                </div>
+              }
+              @if (syslog.entries.length === 0) {
+                <div class="empty">No log entries.</div>
+              }
+            </div>
+          }
+        }
+
+        <!-- ENGINEER TODOS -->
+        @case ('engineer') {
+          @if (engineerTodos.length === 0) {
+            <div class="empty">No outstanding issues. All systems nominal.</div>
+          }
+          @for (todo of engineerTodos; track todo.id) {
+            <div class="todo-row">
+              <div class="todo-module">[{{ todo.moduleName | uppercase }}]</div>
+              <div class="todo-desc">{{ todo.description }}</div>
+              <div class="todo-time">Logged: {{ todo.errorTime | date:'HH:mm:ss' }}</div>
+              <button class="reset-btn" (click)="resolveTodo(todo.id)">RESET</button>
+            </div>
+          }
+        }
+
+      } <!-- /switch -->
+
+    </section>
+
+    <!-- ── EVENT LOG PANEL ────────────────────────────────── -->
+    <section class="log-panel">
+      <div class="panel-hdr">MODULE EVENT LOG ({{ events.length }})</div>
+      <div class="log-list">
+        @for (e of events; track e.id) {
+          <div class="log-entry" [class]="severityClass(e.severity)">
+            <span class="log-ts">{{ formatTs(e.timestamp) }}</span>
+            <span class="log-type">{{ e.eventType }}</span>
+            <span class="log-sev {{ severityClass(e.severity) }}">{{ e.severity | uppercase }}</span>
+          </div>
+        }
+        @if (events.length === 0) {
+          <div class="empty">No events recorded yet.</div>
+        }
+      </div>
+    </section>
+
+  </main>
+</div>
